@@ -17,15 +17,16 @@ on:
 jobs:
   build:
     name: Build snap
-    uses: canonical/data-platform-workflows/.github/workflows/build_snap.yaml@v50
+    uses: canonical/data-platform-workflows/.github/workflows/build_snap.yaml@v56
     permissions:
       contents: read
+    cache-mode: none
 
   release:
     name: Release snap
     needs:
       - build
-    uses: canonical/data-platform-workflows/.github/workflows/release_snap_edge.yaml@v50
+    uses: canonical/data-platform-workflows/.github/workflows/release_snap_edge.yaml@v56
     with:
       track: '8.4'
       artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
@@ -33,3 +34,4 @@ jobs:
       snap-store-token: ${{ secrets.SNAP_STORE_TOKEN }}
     permissions:
       contents: write  # Needed to create git tags
+    cache-mode: none
