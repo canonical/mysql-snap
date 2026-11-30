@@ -35,3 +35,4 @@ jobs:
       snap-store-token: ${{ secrets.SNAP_STORE_TOKEN }}
     permissions:
       contents: write  # Needed to edit GitHub releases
+    cache-mode: none

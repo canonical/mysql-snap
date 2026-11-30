@@ -20,6 +20,7 @@ jobs:
     uses: canonical/data-platform-workflows/.github/workflows/build_snap.yaml@v56
     permissions:
       contents: read
+    cache-mode: none
 
   release:
     name: Release snap
@@ -33,3 +34,4 @@ jobs:
       snap-store-token: ${{ secrets.SNAP_STORE_TOKEN }}
     permissions:
       contents: write  # Needed to create git tags
+    cache-mode: none

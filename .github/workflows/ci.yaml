@@ -15,18 +15,21 @@ jobs:
     uses: canonical/data-platform-workflows/.github/workflows/lint_workflows.yaml@v56
     permissions:
       contents: read
+    cache-mode: none
 
   build:
     name: Build snap
     uses: canonical/data-platform-workflows/.github/workflows/build_snap.yaml@v56
     permissions:
       contents: read
+    cache-mode: none
 
   test:
     name: Test snap | ${{ matrix.base.version }} ${{ matrix.platform.arch }}
     timeout-minutes: 10
     runs-on: "ubuntu-${{ matrix.base.version }}${{ matrix.platform.gh_suffix }}"
     permissions: {}
+    cache-mode: none
     strategy:
       fail-fast: false
       matrix:
