@@ -14,6 +14,12 @@ execute: |
   mysql --user=root --execute="select @@version;" -E | \
     grep "^@@version: ${SNAP_VERSION:-error}"
 
+  echo "Ensure no AppArmor denials from the snap..."
+  if journalctl -k | grep 'apparmor="DENIED".*oom_score_adj' | grep 'snap\.mysql\.'; then
+    echo "ERROR: AppArmor denials produced by the snap (see above)" >&2
+    exit 1
+  fi
+
   echo "Ensure all tools are present"
   for tool in mysqldump mysqlimport mysqlshow mysqlslap mysqlcheck; do
     echo "Test ${tool}"
