@@ -20,14 +20,25 @@ execute: |
   "
 
   echo "Upgrading to local snap..."
-  snap install "${SPREAD_PATH}/$(basename "${CRAFT_ARTIFACT}")" --dangerous --jailmode
+  if ! snap install "${SPREAD_PATH}/$(basename "${CRAFT_ARTIFACT}")" --dangerous --jailmode > /tmp/upgrade.log 2>&1; then
+    cat /tmp/upgrade.log
+    echo "ERROR: Refresh from the store snap to the local PR snap has failed" >&2
+    exit 1
+  fi
+  grep -E "mysql [0-9]+(\.[0-9]+)+ installed" /tmp/upgrade.log
   until [ -S /var/snap/mysql/current/run/mysqld.sock ]; do
     echo "Waiting for mysqld.sock"
     sleep 1
   done
+  snap services mysql | grep -E "mysql.mysqld\s+enabled\s+active"
   
   echo "Checking test data after installation..."
   ${CMD} --execute="SELECT * FROM test_db.test;"
+
+  echo "Ensure data is still writable..."
+  ${CMD} --execute="INSERT INTO test_db.test (name) VALUES ('test2');"
+  ${CMD} --execute="SELECT * FROM test_db.test;" | grep test1
+  ${CMD} --execute="SELECT * FROM test_db.test;" | grep test2
 
 restore: |
   snap remove mysql --purge --terminate

@@ -23,5 +23,11 @@ execute: |
   echo "Testing SSL connection"
   ${CMD} --ssl-mode=REQUIRED -e "SHOW SESSION STATUS LIKE 'ssl_cipher';" |grep -q TLS
 
+  echo "Testing TCP connection"
+  ${CMD} -e "CREATE USER 'tcp_user'@'localhost' IDENTIFIED BY 'tcp_password';"
+  mysql -h 127.0.0.1 --ssl-mode=REQUIRED -u tcp_user -ptcp_password \
+    -e "SELECT NOW();"
+  ${CMD} -e "DROP USER 'tcp_user'@'localhost';"
+
 restore: |
   snap remove mysql --purge --terminate
